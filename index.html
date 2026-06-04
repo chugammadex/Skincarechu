@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스킨케어 루틴</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="스킨케어">
+<meta name="theme-color" content="#F4A89A">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FFF8F0;
+    --peach: #FFD9C0;
+    --rose: #F4A89A;
+    --rose-dark: #E8887A;
+    --mint: #C8E6D4;
+    --text: #3D2B2B;
+    --text-light: #8A6A6A;
+    --white: #FFFFFF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--cream);
+    font-family: 'Noto Sans KR', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+
+  /* ── 탭 네비 ── */
+  .tab-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--white); border-top: 1px solid var(--peach);
+    display: flex; z-index: 100;
+  }
+  .tab-nav button {
+    flex: 1; padding: 12px 0; border: none; background: transparent;
+    font-family: 'Noto Sans KR', sans-serif; font-size: 11px;
+    color: var(--text-light); cursor: pointer; transition: all 0.2s;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .tab-nav button .ico { font-size: 20px; }
+  .tab-nav button.active { color: var(--rose-dark); font-weight: 500; }
+
+  /* ── 공통 페이지 ── */
+  .page { display: none; padding: 24px 16px; }
+  .page.active { display: block; }
+
+  header { text-align: center; margin-bottom: 24px; }
+  header h1 { font-family: 'Nanum Myeongjo', serif; font-size: 26px; letter-spacing: 0.05em; }
+  header p { font-size: 12px; color: var(--text-light); margin-top: 4px; letter-spacing: 0.08em; }
+
+  /* ── 루틴 페이지 ── */
+  .day-scroll {
+    display: flex; gap: 8px; overflow-x: auto;
+    padding-bottom: 8px; margin-bottom: 20px; scrollbar-width: none;
+  }
+  .day-scroll::-webkit-scrollbar { display: none; }
+  .day-btn {
+    flex-shrink: 0; padding: 8px 14px; border-radius: 20px;
+    border: 1.5px solid var(--peach); background: var(--white);
+    font-family: 'Noto Sans KR', sans-serif; font-size: 13px;
+    color: var(--text-light); cursor: pointer; transition: all 0.2s;
+  }
+  .day-btn.active { background: var(--rose); border-color: var(--rose); color: var(--white); font-weight: 500; }
+
+  .toggle-wrap {
+    display: flex; background: var(--peach); border-radius: 14px;
+    padding: 4px; margin-bottom: 20px; gap: 4px;
+  }
+  .toggle-btn {
+    flex: 1; padding: 10px; border: none; border-radius: 10px;
+    background: transparent; font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px; font-weight: 500; color: var(--text-light); cursor: pointer; transition: all 0.25s;
+  }
+  .toggle-btn.active { background: var(--white); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+
+  .progress-wrap { margin-bottom: 18px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-light); margin-bottom: 6px; }
+  .progress-bar-bg { height: 6px; background: var(--peach); border-radius: 3px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--rose), #F4C4A0); border-radius: 3px; transition: width 0.4s ease; }
+
+  .step-list { display: flex; flex-direction: column; gap: 10px; }
+  .step-card {
+    background: var(--white); border-radius: 16px; padding: 16px 18px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 2px 10px rgba(200,150,140,0.08); cursor: pointer;
+    transition: all 0.2s; border: 1.5px solid transparent; user-select: none;
+  }
+  .step-card:active { transform: scale(0.98); }
+  .step-card.done { background: #FFF0EC; border-color: var(--peach); }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%; background: var(--peach);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--rose); flex-shrink: 0;
+  }
+  .step-card.done .step-num { background: var(--rose); color: var(--white); }
+  .step-info { flex: 1; }
+  .step-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .step-card.done .step-name { color: var(--text-light); text-decoration: line-through; text-decoration-color: var(--rose); }
+  .step-sub { font-size: 11px; color: var(--text-light); margin-top: 2px; }
+
+  .step-badge { font-size: 10px; padding: 3px 8px; border-radius: 10px; font-weight: 500; flex-shrink: 0; }
+  .badge-acid { background: #FFE0D6; color: #C05A3A; }
+  .badge-wait { background: #FFF3CC; color: #A07820; }
+  .badge-egf  { background: #D6EDD6; color: #3A7A3A; }
+  .badge-moist{ background: #DCE8FF; color: #3A5AA0; }
+  .badge-sun  { background: #FFF0B3; color: #8A6800; }
+  .badge-ferm { background: #E8D6F0; color: #7A3A9A; }
+
+  /* ── 타이머 카드 ── */
+  .timer-card {
+    background: var(--white); border-radius: 16px; padding: 18px;
+    box-shadow: 0 2px 10px rgba(200,150,140,0.08);
+    border: 1.5px solid var(--peach); text-align: center;
+  }
+  .timer-label { font-size: 12px; color: var(--text-light); margin-bottom: 10px; letter-spacing: 0.05em; }
+  .timer-ring-wrap { display: flex; justify-content: center; margin-bottom: 12px; }
+  .timer-ring { transform: rotate(-90deg); }
+  .timer-ring-bg { fill: none; stroke: var(--peach); stroke-width: 4; }
+  .timer-ring-fill {
+    fill: none; stroke: var(--rose); stroke-width: 4; stroke-linecap: round;
+    stroke-dasharray: 251.2; stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear, stroke 0.3s;
+  }
+  .timer-ring-fill.urgent { stroke: #E05A3A; }
+  .timer-display {
+    font-family: 'Nanum Myeongjo', serif; font-size: 44px;
+    color: var(--rose); letter-spacing: 0.04em; margin-bottom: 14px;
+  }
+  .timer-display.urgent { color: #E05A3A; }
+  .timer-btns { display: flex; gap: 8px; justify-content: center; }
+  .timer-btn {
+    padding: 10px 22px; border-radius: 12px; border: none;
+    font-family: 'Noto Sans KR', sans-serif; font-size: 13px; font-weight: 500; cursor: pointer;
+  }
+  .timer-btn-start { background: var(--rose); color: var(--white); }
+  .timer-btn-reset { background: var(--peach); color: var(--text); }
+
+  .rest-card { background: var(--mint); border-radius: 16px; padding: 32px 20px; text-align: center; }
+  .rest-card .emoji { font-size: 36px; margin-bottom: 10px; }
+  .rest-card p { font-size: 14px; color: #2E6B4A; font-weight: 500; }
+  .rest-card small { font-size: 12px; color: #5A8A72; margin-top: 4px; display: block; }
+
+  .reset-btn {
+    display: block; width: 100%; margin-top: 20px; padding: 12px;
+    background: transparent; border: 1.5px solid var(--peach); border-radius: 12px;
+    font-family: 'Noto Sans KR', sans-serif; font-size: 13px;
+    color: var(--text-light); cursor: pointer; transition: all 0.2s;
+  }
+
+  .notif-banner {
+    background: #FFF3CC; border: 1px solid #F0D070; border-radius: 12px;
+    padding: 10px 14px; font-size: 12px; color: #7A5A00;
+    margin-bottom: 16px; display: none; text-align: center; line-height: 1.5;
+  }
+  .notif-banner.show { display: block; }
+  .notif-banner a { color: var(--rose-dark); text-decoration: underline; cursor: pointer; font-weight: 500; }
+
+  /* ── 달력 페이지 ── */
+  .cal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .cal-header h2 { font-family: 'Nanum Myeongjo', serif; font-size: 20px; }
+  .cal-nav { background: none; border: none; font-size: 20px; color: var(--text-light); cursor: pointer; padding: 4px 10px; }
+
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 20px; }
+  .cal-dow {
+    text-align: center; font-size: 11px; color: var(--text-light);
+    padding: 4px 0; font-weight: 500;
+  }
+  .cal-cell {
+    aspect-ratio: 1; border-radius: 10px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; cursor: pointer;
+    transition: all 0.15s; position: relative; background: var(--white);
+  }
+  .cal-cell:active { transform: scale(0.93); }
+  .cal-cell.empty { background: transparent; cursor: default; }
+  .cal-cell.today { border: 2px solid var(--rose); }
+  .cal-cell .cal-date { font-size: 13px; font-weight: 500; }
+  .cal-cell.empty .cal-date { color: transparent; }
+
+  .cal-dots { display: flex; gap: 3px; margin-top: 3px; }
+  .cal-dot { width: 5px; height: 5px; border-radius: 50%; }
+  .dot-am  { background: #F4C4A0; }
+  .dot-pm  { background: var(--rose); }
+
+  /* 완료 상태별 배경 */
+  .cal-cell.full-am.full-pm { background: #FFE8DE; }
+  .cal-cell.full-am:not(.full-pm) { background: #FFF3EC; }
+  .cal-cell.full-pm:not(.full-am) { background: #FFE8DE; }
+
+  /* ── 날짜 상세 모달 ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(61,43,43,0.35);
+    display: none; align-items: flex-end; justify-content: center; z-index: 200;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--white); border-radius: 24px 24px 0 0;
+    padding: 24px 20px 40px; width: 100%; max-height: 70vh; overflow-y: auto;
+  }
+  .modal-handle { width: 36px; height: 4px; background: var(--peach); border-radius: 2px; margin: 0 auto 20px; }
+  .modal-date { font-family: 'Nanum Myeongjo', serif; font-size: 18px; margin-bottom: 16px; }
+  .modal-section { margin-bottom: 14px; }
+  .modal-section h4 { font-size: 12px; color: var(--text-light); margin-bottom: 8px; letter-spacing: 0.05em; }
+  .modal-step {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; border-radius: 12px; background: var(--cream);
+    margin-bottom: 6px; font-size: 13px;
+  }
+  .modal-step .chk { font-size: 14px; }
+  .modal-close {
+    width: 100%; padding: 12px; border: none; border-radius: 14px;
+    background: var(--peach); font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px; font-weight: 500; color: var(--text); cursor: pointer; margin-top: 8px;
+  }
+
+  /* ── 범례 ── */
+  .legend {
+    display: flex; gap: 14px; flex-wrap: wrap;
+    background: var(--white); border-radius: 14px; padding: 12px 16px;
+    margin-bottom: 20px; font-size: 11px; color: var(--text-light);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-box { width: 14px; height: 14px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ══ 루틴 페이지 ══ -->
+<div class="page active" id="pageRoutine">
+  <header>
+    <h1>✦ 스킨케어 루틴</h1>
+    <p>오늘의 피부를 챙겨요</p>
+  </header>
+
+  <div id="notifBanner" class="notif-banner">
+    알림 권한이 없어요. <a onclick="requestNotifPermission()">권한 허용하기</a>
+  </div>
+
+  <div class="day-scroll" id="dayScroll"></div>
+
+  <div class="toggle-wrap">
+    <button class="toggle-btn active" id="btnAM" onclick="setTime('AM')">🌤 아침</button>
+    <button class="toggle-btn" id="btnPM" onclick="setTime('PM')">🌙 저녁</button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span id="progressText">0 / 0 완료</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="step-list" id="stepList"></div>
+  <button class="reset-btn" onclick="resetChecks()">↺ 오늘 초기화</button>
+</div>
+
+<!-- ══ 달력 페이지 ══ -->
+<div class="page" id="pageCalendar">
+  <header>
+    <h1>✦ 기록</h1>
+    <p>루틴 완료 히스토리</p>
+  </header>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-box" style="background:#FFF3EC;border:1px solid #FFD9C0"></div> 아침 완료</div>
+    <div class="legend-item"><div class="legend-box" style="background:#FFE8DE;border:1px solid #F4A89A"></div> 저녁 완료</div>
+    <div class="legend-item"><div class="legend-box" style="background:#FFE8DE;border:2px solid var(--rose)"></div> 오늘</div>
+  </div>
+
+  <div class="cal-header">
+    <button class="cal-nav" onclick="calMove(-1)">‹</button>
+    <h2 id="calTitle"></h2>
+    <button class="cal-nav" onclick="calMove(1)">›</button>
+  </div>
+
+  <div class="cal-grid" id="calGrid"></div>
+</div>
+
+<!-- ══ 날짜 상세 모달 ══ -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalContent">
+    <div class="modal-handle"></div>
+    <div class="modal-date" id="modalDate"></div>
+    <div id="modalBody"></div>
+    <button class="modal-close" onclick="closeModalDirect()">닫기</button>
+  </div>
+</div>
+
+<!-- ══ 하단 탭 ══ -->
+<nav class="tab-nav">
+  <button class="active" id="tabRoutine" onclick="showPage('Routine')">
+    <span class="ico">🧴</span>루틴
+  </button>
+  <button id="tabCalendar" onclick="showPage('Calendar')">
+    <span class="ico">📅</span>기록
+  </button>
+</nav>
+
+<script>
+// ── Service Worker ──
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(console.error);
+}
+
+// ── 알림 ──
+function checkNotifPermission() {
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'default') {
+    document.getElementById('notifBanner').classList.add('show');
+  }
+}
+function requestNotifPermission() {
+  Notification.requestPermission().then(p => {
+    if (p === 'granted') document.getElementById('notifBanner').classList.remove('show');
+  });
+}
+checkNotifPermission();
+
+// ── 페이지 전환 ──
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page' + name).classList.add('active');
+  document.getElementById('tab' + name).classList.add('active');
+  if (name === 'Calendar') renderCalendar();
+}
+
+// ── 저장 (localStorage) ──
+// key: "skincare_YYYY-MM-DD_AM" or "skincare_YYYY-MM-DD_PM"
+// value: JSON array of step indices that are checked
+
+function storageKey(dateStr, time) {
+  return `skincare_${dateStr}_${time}`;
+}
+function saveChecks(dateStr, time, checksObj, steps) {
+  const indices = steps.map((_, i) => i).filter(i => checksObj[i]);
+  localStorage.setItem(storageKey(dateStr, time), JSON.stringify(indices));
+}
+function loadChecks(dateStr, time) {
+  const raw = localStorage.getItem(storageKey(dateStr, time));
+  if (!raw) return {};
+  const arr = JSON.parse(raw);
+  const obj = {};
+  arr.forEach(i => obj[i] = true);
+  return obj;
+}
+function isFullyDone(dateStr, time, steps) {
+  if (!steps) return false;
+  const checkable = steps.filter(s => !s.isTimer);
+  if (checkable.length === 0) return false;
+  const saved = loadChecks(dateStr, time);
+  return checkable.every((s, ci) => {
+    const realIdx = steps.indexOf(s);
+    return saved[realIdx];
+  });
+}
+
+// ── 날짜 유틸 ──
+function toDateStr(date) {
+  return date.toISOString().slice(0, 10);
+}
+function todayStr() {
+  return toDateStr(new Date());
+}
+// 요일 인덱스 (월=0 ~ 일=6)
+function weekdayIdx(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  const dow = d.getDay(); // 0=일
+  return dow === 0 ? 6 : dow - 1;
+}
+
+// ── 루틴 데이터 ──
+const DAYS = ['월','화','수','목','금','토','일'];
+const ACID_DAYS = [0,2,4]; // 월수금
+
+const AM_STEPS = [
+  { name: '발효물', sub: '락토바실러스 + 비피다', badge: 'ferm', label: '발효' },
+  { name: '나이아신아마이드 10%', sub: '피지 조절, 항염', badge: 'moist', label: '앰플' },
+  { name: '워터리 크림', sub: '프리메라 알파인 베리', badge: 'moist', label: '보습' },
+  { name: '자외선차단제', sub: '마지막 단계 필수', badge: 'sun', label: '선크림' },
+];
+
+function getPM(dayIdx) {
+  if (dayIdx === 6) return null;
+  if (ACID_DAYS.includes(dayIdx)) {
+    return [
+      { name: 'T존 — BHA', sub: '모공, 피지 케어 / 건조 후 다음 단계', badge: 'acid', label: '산' },
+      { name: '나머지 부위 — AHA', sub: '각질 정리', badge: 'acid', label: '산' },
+      { name: 'TIMER', isTimer: true },
+      { name: 'EGF 원액 10ppm', sub: '세포 재생', badge: 'egf', label: 'EGF' },
+      { name: '발효물', sub: '락토바실러스 + 비피다', badge: 'ferm', label: '발효' },
+      { name: '시카플라스트밤 B5+', sub: '트러블 부위 집중 진정', badge: 'moist', label: '마무리' },
+    ];
+  }
+  return [
+    { name: 'EGF 원액 10ppm', sub: '세포 재생', badge: 'egf', label: 'EGF' },
+    { name: '발효물', sub: '락토바실러스 + 비피다', badge: 'ferm', label: '발효' },
+    { name: '나이아신아마이드 10%', sub: '장벽 보충', badge: 'moist', label: '앰플' },
+    { name: '워터리 크림', sub: '프리메라 알파인 베리', badge: 'moist', label: '보습' },
+  ];
+}
+
+// ── 루틴 상태 ──
+let currentDateStr = todayStr();
+let currentTime = 'AM';
+let checks = {}; // { stepIdx: bool }
+
+function getCurrentDayIdx() { return weekdayIdx(currentDateStr); }
+function getCurrentSteps(time) {
+  return time === 'AM' ? AM_STEPS : getPM(getCurrentDayIdx());
+}
+
+// ── 타이머 ──
+const TIMER_SEC = 13 * 60;
+let timerInterval = null;
+let timerRemaining = TIMER_SEC;
+let timerRunning = false;
+
+function sendTimerNotification() {
+  if (Notification.permission === 'granted') {
+    if (navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage({ type: 'TIMER_DONE' });
+    } else {
+      new Notification('✦ 스킨케어 루틴', { body: '13분 대기 완료! EGF 원액을 발라주세요 🌿' });
+    }
+  }
+  if (navigator.vibrate) navigator.vibrate([300, 100, 300, 100, 300]);
+}
+function formatTime(sec) {
+  return `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+}
+function updateTimerUI() {
+  const display = document.getElementById('timerDisplay');
+  const fill = document.getElementById('timerFill');
+  const btn = document.getElementById('timerStartBtn');
+  if (!display) return;
+  const pct = timerRemaining / TIMER_SEC;
+  fill.style.strokeDashoffset = 251.2 * (1 - pct);
+  display.textContent = formatTime(timerRemaining);
+  const urgent = timerRemaining <= 60;
+  display.classList.toggle('urgent', urgent);
+  fill.classList.toggle('urgent', urgent);
+  if (btn) btn.textContent = timerRunning ? '일시정지' : (timerRemaining < TIMER_SEC ? '계속' : '시작');
+}
+function startTimer() {
+  if (timerRunning) { clearInterval(timerInterval); timerRunning = false; updateTimerUI(); return; }
+  if (timerRemaining <= 0) timerRemaining = TIMER_SEC;
+  timerRunning = true; updateTimerUI();
+  timerInterval = setInterval(() => {
+    timerRemaining--;
+    updateTimerUI();
+    if (timerRemaining <= 0) {
+      clearInterval(timerInterval); timerRunning = false;
+      sendTimerNotification();
+      const d = document.getElementById('timerDisplay');
+      if (d) d.textContent = '완료! 🌿';
+    }
+  }, 1000);
+}
+function resetTimer() {
+  clearInterval(timerInterval); timerRunning = false; timerRemaining = TIMER_SEC; updateTimerUI();
+}
+
+// ── 루틴 렌더 ──
+function renderDays() {
+  const el = document.getElementById('dayScroll');
+  el.innerHTML = '';
+  // 오늘 기준 이번 주 월~일 날짜 계산
+  const today = new Date();
+  const todayDow = today.getDay() === 0 ? 6 : today.getDay() - 1;
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - todayDow);
+
+  DAYS.forEach((d, i) => {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + i);
+    const ds = toDateStr(date);
+    const btn = document.createElement('button');
+    btn.className = 'day-btn' + (ds === currentDateStr ? ' active' : '');
+    btn.textContent = d;
+    btn.onclick = () => {
+      currentDateStr = ds;
+      checks = loadChecks(currentDateStr, currentTime);
+      renderDays(); renderSteps();
+    };
+    el.appendChild(btn);
+  });
+}
+
+function setTime(t) {
+  currentTime = t;
+  checks = loadChecks(currentDateStr, currentTime);
+  document.getElementById('btnAM').className = 'toggle-btn' + (t==='AM'?' active':'');
+  document.getElementById('btnPM').className = 'toggle-btn' + (t==='PM'?' active':'');
+  renderSteps();
+}
+
+function renderSteps() {
+  const list = document.getElementById('stepList');
+  list.innerHTML = '';
+  const steps = getCurrentSteps(currentTime);
+
+  if (!steps) {
+    list.innerHTML = `<div class="rest-card"><div class="emoji">🌿</div><p>오늘은 피부 휴식일이에요</p><small>발효물 + 워터리 크림만 가볍게</small></div>`;
+    updateProgress(0, 0); return;
+  }
+
+  const checkable = steps.filter(s => !s.isTimer);
+  const doneCount = checkable.filter(s => checks[steps.indexOf(s)]).length;
+  updateProgress(doneCount, checkable.length);
+
+  // 모두 완료 시 저장
+  saveChecks(currentDateStr, currentTime, checks, steps);
+
+  let stepNum = 0;
+  steps.forEach((s, i) => {
+    if (s.isTimer) {
+      const card = document.createElement('div');
+      card.className = 'timer-card';
+      card.innerHTML = `
+        <div class="timer-label">⏳ pH 안정화 대기 — 13분</div>
+        <div class="timer-ring-wrap">
+          <svg class="timer-ring" width="90" height="90" viewBox="0 0 90 90">
+            <circle class="timer-ring-bg" cx="45" cy="45" r="40"/>
+            <circle class="timer-ring-fill" id="timerFill" cx="45" cy="45" r="40" stroke-dasharray="251.2" stroke-dashoffset="0"/>
+          </svg>
+        </div>
+        <div class="timer-display" id="timerDisplay">${formatTime(timerRemaining)}</div>
+        <div class="timer-btns">
+          <button class="timer-btn timer-btn-start" id="timerStartBtn" onclick="startTimer()">시작</button>
+          <button class="timer-btn timer-btn-reset" onclick="resetTimer()">리셋</button>
+        </div>`;
+      list.appendChild(card);
+      updateTimerUI(); return;
+    }
+    stepNum++;
+    const isDone = checks[i];
+    const card = document.createElement('div');
+    card.className = 'step-card' + (isDone ? ' done' : '');
+    card.innerHTML = `
+      <div class="step-num">${isDone ? '✓' : stepNum}</div>
+      <div class="step-info">
+        <div class="step-name">${s.name}</div>
+        <div class="step-sub">${s.sub || ''}</div>
+      </div>
+      <span class="step-badge badge-${s.badge}">${s.label}</span>`;
+    card.onclick = () => {
+      checks[i] = !checks[i];
+      saveChecks(currentDateStr, currentTime, checks, steps);
+      renderSteps();
+    };
+    list.appendChild(card);
+  });
+}
+
+function updateProgress(done, total) {
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('progressText').textContent = `${done} / ${total} 완료`;
+  document.getElementById('progressPct').textContent = `${pct}%`;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function resetChecks() {
+  checks = {};
+  saveChecks(currentDateStr, currentTime, checks, getCurrentSteps(currentTime));
+  renderSteps();
+}
+
+// ── 달력 ──
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+
+function calMove(dir) { calMonth += dir; if (calMonth > 11) { calMonth=0; calYear++; } if (calMonth < 0) { calMonth=11; calYear--; } renderCalendar(); }
+
+function renderCalendar() {
+  const title = document.getElementById('calTitle');
+  const grid = document.getElementById('calGrid');
+  title.textContent = `${calYear}년 ${calMonth+1}월`;
+  grid.innerHTML = '';
+
+  ['월','화','수','목','금','토','일'].forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'cal-dow'; el.textContent = d;
+    grid.appendChild(el);
+  });
+
+  const firstDay = new Date(calYear, calMonth, 1);
+  const firstDow = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1;
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const today = todayStr();
+
+  for (let i = 0; i < firstDow; i++) {
+    const el = document.createElement('div'); el.className = 'cal-cell empty'; grid.appendChild(el);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dayIdx = weekdayIdx(ds);
+    const amSteps = AM_STEPS;
+    const pmSteps = getPM(dayIdx);
+    const amDone = isFullyDone(ds, 'AM', amSteps);
+    const pmDone = pmSteps ? isFullyDone(ds, 'PM', pmSteps) : false;
+
+    const el = document.createElement('div');
+    let cls = 'cal-cell';
+    if (ds === today) cls += ' today';
+    if (amDone) cls += ' full-am';
+    if (pmDone) cls += ' full-pm';
+    el.className = cls;
+
+    let dotsHtml = '';
+    if (amDone || pmDone) {
+      dotsHtml = `<div class="cal-dots">${amDone ? '<div class="cal-dot dot-am"></div>' : ''}${pmDone ? '<div class="cal-dot dot-pm"></div>' : ''}</div>`;
+    }
+    el.innerHTML = `<div class="cal-date">${d}</div>${dotsHtml}`;
+    el.onclick = () => openModal(ds);
+    grid.appendChild(el);
+  }
+}
+
+// ── 모달 ──
+function openModal(dateStr) {
+  const dayIdx = weekdayIdx(dateStr);
+  const d = new Date(dateStr + 'T00:00:00');
+  const label = `${d.getMonth()+1}월 ${d.getDate()}일 (${DAYS[dayIdx]})`;
+  document.getElementById('modalDate').textContent = label;
+
+  const amSteps = AM_STEPS;
+  const pmSteps = getPM(dayIdx);
+  const amChecks = loadChecks(dateStr, 'AM');
+  const pmChecks = loadChecks(dateStr, 'PM');
+
+  let html = '';
+
+  // 아침
+  html += `<div class="modal-section"><h4>🌤 아침</h4>`;
+  amSteps.forEach((s, i) => {
+    const done = amChecks[i];
+    html += `<div class="modal-step"><span class="chk">${done ? '✅' : '⬜'}</span>${s.name}</div>`;
+  });
+  html += `</div>`;
+
+  // 저녁
+  if (!pmSteps) {
+    html += `<div class="modal-section"><h4>🌙 저녁</h4><div class="modal-step"><span class="chk">🌿</span>휴식일</div></div>`;
+  } else {
+    html += `<div class="modal-section"><h4>🌙 저녁</h4>`;
+    pmSteps.filter(s => !s.isTimer).forEach((s, ci) => {
+      const realIdx = pmSteps.indexOf(s);
+      const done = pmChecks[realIdx];
+      html += `<div class="modal-step"><span class="chk">${done ? '✅' : '⬜'}</span>${s.name}</div>`;
+    });
+    html += `</div>`;
+  }
+
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal(e) { if (e.target === document.getElementById('modalOverlay')) closeModalDirect(); }
+function closeModalDirect() { document.getElementById('modalOverlay').classList.remove('show'); }
+
+// ── 초기화 ──
+checks = loadChecks(currentDateStr, currentTime);
+renderDays();
+renderSteps();
+</script>
+</body>
+</html>
